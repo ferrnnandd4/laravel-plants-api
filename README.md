@@ -7,6 +7,8 @@
 
 ### 2. Siapkan project
 ```bash
+git clone https://github.com/ferrnnandd4/laravel-plants-api.git
+cd laravel-plants-api
 composer install
 cp .env.example .env
 php artisan key:generate
