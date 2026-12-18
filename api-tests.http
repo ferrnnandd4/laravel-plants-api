@@ -1,0 +1,111 @@
+@baseUrl = http://127.0.0.1:8000/api
+
+### 1. Registrasi berhasil (201)
+POST {{baseUrl}}/register
+Accept: application/json
+Content-Type: application/json
+
+{ "name": "Evta Fernanda", "email": "evta@example.com", "password": "password123" }
+
+### 2. Registrasi email duplikat (422)
+POST {{baseUrl}}/register
+Accept: application/json
+Content-Type: application/json
+
+{ "name": "Evta Fernanda", "email": "evta@example.com", "password": "password123" }
+
+### 3. Login berhasil (200)
+# @name login
+POST {{baseUrl}}/login
+Accept: application/json
+Content-Type: application/json
+
+{ "email": "evta@example.com", "password": "password123" }
+
+### 4. Login password salah (401)
+POST {{baseUrl}}/login
+Accept: application/json
+Content-Type: application/json
+
+{ "email": "evta@example.com", "password": "salah123" }
+
+### 5. Tampilkan seluruh data (200)
+GET {{baseUrl}}/plants
+Accept: application/json
+
+### 6. Tampilkan detail data (200)
+GET {{baseUrl}}/plants/1
+Accept: application/json
+
+### 7. Tambah data tanpa token (401)
+POST {{baseUrl}}/plants
+Accept: application/json
+Content-Type: application/json
+
+{ "name": "Sirih Gading", "species": "Epipremnum aureum", "stock": 20 }
+
+### 8. Tambah data dengan token (201)
+# @name createPlant
+POST {{baseUrl}}/plants
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+{ "name": "Sirih Gading", "species": "Epipremnum aureum", "stock": 20 }
+
+### 9. Tambah data tidak valid (422)
+POST {{baseUrl}}/plants
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+{ "name": "", "species": "Epipremnum aureum", "stock": -5 }
+
+### 10. Update seluruh data / PUT (200)
+PUT {{baseUrl}}/plants/{{createPlant.response.body.$.data.id}}
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+{ "name": "Sirih Gading Variegata", "species": "Epipremnum aureum", "stock": 35 }
+
+### 11. Update sebagian data / PATCH (200)
+PATCH {{baseUrl}}/plants/{{createPlant.response.body.$.data.id}}
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+{ "stock": 50 }
+
+### 12. Akses ID tidak tersedia (404)
+GET {{baseUrl}}/plants/99999
+Accept: application/json
+
+### 13. Hapus data dengan token (204)
+DELETE {{baseUrl}}/plants/{{createPlant.response.body.$.data.id}}
+Accept: application/json
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 14. Akses data yang sudah dihapus (404)
+GET {{baseUrl}}/plants/{{createPlant.response.body.$.data.id}}
+Accept: application/json
+
+### 15. Profile dengan token valid (200)
+GET {{baseUrl}}/profile
+Accept: application/json
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 16. Profile dengan token palsu (401)
+GET {{baseUrl}}/profile
+Accept: application/json
+Authorization: Bearer 999|tokenpalsu123
+
+### 17. Logout (200)
+POST {{baseUrl}}/logout
+Accept: application/json
+Authorization: Bearer {{login.response.body.$.data.token}}
+
+### 18. Profile setelah logout (401)
+GET {{baseUrl}}/profile
+Accept: application/json
+Authorization: Bearer {{login.response.body.$.data.token}}
